@@ -87,6 +87,7 @@ readings/        design notes and references
 ```
 
 ## Progress log
+- **2026-11-23:** WRDS access through Berkeley confirmed working.
 - **2026-11-23:** Added the first data pulls (WRDS access check and transcripts, Compustat, CRSP, I/B/E/S, links, Databento).
 - **2026-11-23:** Chose the topic. Drafted the research design map and the theories-and-tests guide. Set out the data plan. Set up this repo.
 
