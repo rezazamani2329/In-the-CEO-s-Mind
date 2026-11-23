@@ -6,7 +6,7 @@
 
 **Team:** Reza Zamani, Rasoul, Smarajit and Paraj
 
-**Supervisors:** Prof. Ali Kakhbod, Prof. Amir Kermani, Bernardo Maciel
+**Supervisors:** Prof. Ali Kakhbod, Prof. Amir Kermani
 
 ---
 
