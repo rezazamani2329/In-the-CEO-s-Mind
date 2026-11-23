@@ -35,7 +35,6 @@ This project asks the same question about **CEOs**. Earnings call transcripts ac
 - **SEC EDGAR:** 10-Q MD&A text
 - **FRED / NY Fed:** macro series (GDP, ISM, PPI, GSCPI)
 
-WRDS data is licensed and is **never committed** to this repo. `data/` is git-ignored.
 
 ## Readings
 - [Research Design Map](readings/In_the_CEOs_Mind_Research_Design_Map.pdf): the anchor paper, theories, measurement, data and a menu of designs
