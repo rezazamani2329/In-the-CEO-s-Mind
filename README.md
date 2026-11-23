@@ -4,7 +4,7 @@
 
 **Applied Finance Project (AFP)** · Master of Financial Engineering (MFE) · UC Berkeley, Haas School of Business
 
-**Team:** Reza Zamani ([@rezazamani2329](https://github.com/rezazamani2329)), [teammate name], [teammate name]
+**Team:** Reza Zamani, Rasoul, Smarajit and Paraj
 
 **Supervisors:** Prof. Ali Kakhbod, Prof. Amir Kermani, Bernardo Maciel
 
