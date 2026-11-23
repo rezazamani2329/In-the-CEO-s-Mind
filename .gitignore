@@ -1,0 +1,43 @@
+# Data (WRDS data is licensed: never commit)
+data/**
+!data/**/
+!data/**/.gitkeep
+*.csv
+*.parquet
+*.feather
+*.dta
+*.sas7bdat
+*.h5
+*.pkl
+
+# Credentials
+.env
+.env.*
+.pgpass
+*.pgpass
+credentials*
+secrets*
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+*.egg-info/
+.pytest_cache/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fdb_latexmk
+*.fls
