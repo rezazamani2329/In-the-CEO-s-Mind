@@ -64,7 +64,22 @@ def connect(wrds_user: str | None = None):
     import wrds  # imported here so --help works without the package
 
     log.info("Connecting to WRDS%s ...", f" as {wrds_user}" if wrds_user else "")
-    return wrds.Connection(wrds_username=wrds_user) if wrds_user else wrds.Connection()
+    log.info("If it asks, type your WRDS password, then approve the Duo push on your phone.")
+    # connect_timeout stops a silent hang (e.g. a guest network that accepts the
+    # TCP connection but never completes the handshake) and turns it into an error.
+    connect_args = {"sslmode": "require", "application_name": "in-the-ceos-mind", "connect_timeout": 30}
+    kwargs = {"wrds_connect_args": connect_args}
+    if wrds_user:
+        kwargs["wrds_username"] = wrds_user
+    try:
+        return wrds.Connection(**kwargs)
+    except Exception as e:  # noqa: BLE001
+        if "timeout" in str(e).lower():
+            raise SystemExit(
+                "Could not reach WRDS within 30 seconds. The network is probably blocking it: "
+                "switch to eduroam or the Berkeley VPN and try again."
+            ) from e
+        raise
 
 
 def table_columns(db, library: str, table: str) -> list[str] | None:
