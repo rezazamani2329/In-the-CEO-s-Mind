@@ -87,6 +87,7 @@ readings/        design notes and references
 ```
 
 ## Progress log
+- **2026-11-23:** Pulled the 2020 pilot sample: 26,713 earnings call transcripts with full text from 7,965 firms, of which 7,945 firms (26,667 calls) match a Compustat gvkey.
 - **2026-11-23:** WRDS access check passed: Capital IQ Transcripts available (1.32M earnings call transcripts, 16,713 firms, Sep 2004 to Nov 2026), along with Compustat, CRSP, I/B/E/S, the link tables and ExecuComp. I/B/E/S guidance (`ibes.det_guidance`) is not readable yet.
 - **2026-11-23:** WRDS access through Berkeley confirmed working.
 - **2026-11-23:** Added the first data pulls (WRDS access check and transcripts, Compustat, CRSP, I/B/E/S, links, Databento).
@@ -95,4 +96,6 @@ readings/        design notes and references
 ## Next steps
 - [x] Confirm that Berkeley's WRDS subscription includes Capital IQ Transcripts
 - [ ] Discuss the design menu with the supervisors
-- [ ] Pull a pilot sample of transcripts and hand-label it
+- [x] Pull a pilot sample of transcripts (2020)
+- [ ] Pull Compustat, CRSP, I/B/E/S and the link tables for 2020
+- [ ] Hand-label about 200 CEO statements
