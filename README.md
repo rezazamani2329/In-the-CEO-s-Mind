@@ -87,11 +87,12 @@ readings/        design notes and references
 ```
 
 ## Progress log
+- **2026-11-23:** WRDS access check passed: Capital IQ Transcripts available (1.32M earnings call transcripts, 16,713 firms, Sep 2004 to Nov 2026), along with Compustat, CRSP, I/B/E/S, the link tables and ExecuComp. I/B/E/S guidance (`ibes.det_guidance`) is not readable yet.
 - **2026-11-23:** WRDS access through Berkeley confirmed working.
 - **2026-11-23:** Added the first data pulls (WRDS access check and transcripts, Compustat, CRSP, I/B/E/S, links, Databento).
 - **2026-11-23:** Chose the topic. Drafted the research design map and the theories-and-tests guide. Set out the data plan. Set up this repo.
 
 ## Next steps
-- [ ] Run `python -m src.data.wrds_check_and_transcripts --check-only` to confirm that Berkeley's WRDS subscription includes Capital IQ Transcripts
+- [x] Confirm that Berkeley's WRDS subscription includes Capital IQ Transcripts
 - [ ] Discuss the design menu with the supervisors
 - [ ] Pull a pilot sample of transcripts and hand-label it
