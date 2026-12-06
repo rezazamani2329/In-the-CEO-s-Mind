@@ -63,6 +63,34 @@ Run the commands from the repo root.
 
 Add `-v` to any command for debug output. Text is large (roughly 50 to 100 KB per call), so try a quarter before a year.
 
+### Full pull (all years)
+`python -m src.data.pull_all` runs steps 3 to 6 and then the transcripts for every year from 2004 to today. Fundamentals and returns start two years earlier so lagged variables exist. Add `--dry-run` to see the steps first, or `--only transcripts --first-year 2020 --last-year 2020` to pull one piece.
+
+- **Time:** about 15 to 20 hours, almost all of it transcript text. On 2026-12-06 the text came in at 0.11 to 0.15 s per call: about 55 to 75 minutes for a recent year of about 30k calls. WRDS has 418k earnings calls in all.
+- **Size:** about 20 GB of raw text, smaller as parquet. Leave 50 GB free.
+- **Memory:** transcript text and CRSP daily are pulled one year at a time, each step in its own process, so 16 GB of RAM is enough.
+- **Restarts:** a step whose file is already in `data/raw/` is skipped, so if the run stops, run the same command again. Failed steps are listed at the end, and rerunning retries just those.
+- **Username:** set `WRDS_USERNAME` first. Without it the pulls wait at a hidden password prompt and look frozen.
+
+### Running the full pull on a Windows server
+In PowerShell, from the folder you want the repo in:
+```powershell
+git clone https://github.com/rezazamani2329/In-the-CEO-s-Mind.git
+cd In-the-CEO-s-Mind
+py -m venv .venv
+.venv\Scripts\Activate.ps1      # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+pip install -r requirements.txt
+python -c "import wrds; db = wrds.Connection(); db.create_pgpass_file(); db.close()"
+$env:WRDS_USERNAME = "your_wrds_username"
+python -m src.data.pull_all --only transcripts --first-year 2020 --last-year 2020   # test one year first
+python -m src.data.pull_all *>&1 | Tee-Object -FilePath pull_all.log
+```
+- The `create_pgpass_file` line asks for your WRDS password and a Duo approval once, and saves the password to `%APPDATA%\postgresql\pgpass.conf`.
+- `$env:WRDS_USERNAME` lasts only for that PowerShell window. To keep it, run `setx WRDS_USERNAME your_wrds_username` once and open a new window.
+- Each step opens a new WRDS connection. Watch the test year: if Duo asks for approval on every connection, the full run will stall overnight waiting for one.
+- Run it in a session that stays open after you disconnect (for example, disconnect from Remote Desktop rather than signing out) and make sure the server doesn't sleep. If it stops anyway, rerun the same command and it picks up where it left off.
+- The data stays in `data\raw\` on the server. It is licensed WRDS data: git ignores it, so don't copy it anywhere public.
+
 ### Notes and things to check on the first run
 - **Column guard.** Every query first checks which columns exist and skips (with a warning) any that do not, so a renamed column gives a warning, not a crash. Read the warnings on the first run.
 - **Transcript tables.** The scripts look for `wrds_transcript_detail`, `wrds_transcript_person` and `ciqtranscriptcomponent` in `ciq_transcripts`, then `ciq`, and for the gvkey link `wrds_gvkey` in `ciq`, then `ciq_common`. Earnings calls are key development event type 48.
