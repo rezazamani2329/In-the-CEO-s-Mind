@@ -66,7 +66,7 @@ Add `-v` to any command for debug output. Text is large (roughly 50 to 100 KB pe
 ### Full pull (all years)
 `python -m src.data.pull_all` runs steps 3 to 6 and then the transcripts for every year from 2004 to today. Fundamentals and returns start two years earlier so lagged variables exist. Add `--dry-run` to see the steps first, or `--only transcripts --first-year 2020 --last-year 2020` to pull one piece.
 
-- **Time:** about 15 to 20 hours, almost all of it transcript text. On 2026-12-06 the text came in at 0.11 to 0.15 s per call: about 55 to 75 minutes for a recent year of about 30k calls. WRDS has 418k earnings calls in all.
+- **Time:** 0.9 hours on the team's Windows server (2026-12-06), almost all of it transcript text. Over a slower connection it can take much longer: from a laptop the text came in at 0.11 to 0.15 s per call, which would be 15 to 20 hours. WRDS has 418k earnings calls in all.
 - **Size:** about 20 GB of raw text, smaller as parquet. Leave 50 GB free.
 - **Memory:** transcript text and CRSP daily are pulled one year at a time, each step in its own process, so 16 GB of RAM is enough.
 - **Restarts:** a step whose file is already in `data/raw/` is skipped, so if the run stops, run the same command again. Failed steps are listed at the end, and rerunning retries just those.
@@ -116,6 +116,7 @@ readings/        design notes and references
 ```
 
 ## Progress log
+- **2026-12-06:** Pulled the full sample on the team's Windows server in 0.9 hours with `python -m src.data.pull_all`: transcripts (call list, speakers, full text) for every year from Sep 2004 to Nov 2026, about 418k calls (count from WRDS); CRSP daily and monthly, Compustat quarterly and annual, and I/B/E/S from 2002; and the CCM, I/B/E/S-CRSP and CIQ-gvkey links. Transcript text is 0.4 to 0.6 GB of parquet per recent year. CRSP ends on 2025-12-31 (its annual update), so the 2026 calls have no CRSP returns yet; the 2026 CRSP daily file is empty and must be deleted and pulled again once CRSP adds 2026. The server's shared `g25` env runs Python 3.7, which needs `wrds` 3.1.5 (see the Windows notes above).
 - **2026-11-23:** Pulled the 2020 pilot sample: 26,713 earnings call transcripts with full text from 7,965 firms, of which 7,945 firms (26,667 calls) match a Compustat gvkey.
 - **2026-11-23:** WRDS access check passed: Capital IQ Transcripts available (1.32M earnings call transcripts, 16,713 firms, Sep 2004 to Nov 2026), along with Compustat, CRSP, I/B/E/S, the link tables and ExecuComp. I/B/E/S guidance (`ibes.det_guidance`) is not readable yet.
 - **2026-11-23:** WRDS access through Berkeley confirmed working.
@@ -126,5 +127,6 @@ readings/        design notes and references
 - [x] Confirm that Berkeley's WRDS subscription includes Capital IQ Transcripts
 - [ ] Discuss the design menu with the supervisors
 - [x] Pull a pilot sample of transcripts (2020)
-- [ ] Pull Compustat, CRSP, I/B/E/S and the link tables for 2020
+- [x] Pull the full sample: transcripts 2004-2026, Compustat, CRSP, I/B/E/S and the link tables
+- [ ] Pull 2026 CRSP once the annual update adds it
 - [ ] Hand-label about 200 CEO statements
