@@ -132,6 +132,9 @@ def save(df: pd.DataFrame, name: str, out_dir: str | Path, start: str | None = N
     tag = f"_{pd.Timestamp(start):%Y%m%d}_{pd.Timestamp(end):%Y%m%d}" if start and end else ""
     path = out / f"{name}{tag}.parquet"
     df.to_parquet(path, index=False)
-    log.info("Saved %s rows x %s cols -> %s", f"{len(df):,}", df.shape[1], path.relative_to(REPO_ROOT)
-             if path.is_relative_to(REPO_ROOT) else path)
+    try:  # Path.is_relative_to needs Python 3.9; this works on 3.7 too
+        shown = path.resolve().relative_to(REPO_ROOT)
+    except ValueError:
+        shown = path
+    log.info("Saved %s rows x %s cols -> %s", f"{len(df):,}", df.shape[1], shown)
     return path

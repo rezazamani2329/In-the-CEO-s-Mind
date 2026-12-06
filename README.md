@@ -85,6 +85,7 @@ $env:WRDS_USERNAME = "your_wrds_username"
 python -m src.data.pull_all --only transcripts --first-year 2020 --last-year 2020   # test one year first
 python -m src.data.pull_all *>&1 | Tee-Object -FilePath pull_all.log
 ```
+- **On an existing Python 3.7 environment** (for example a shared conda env you can't replace), skip `requirements.txt`: it asks for pandas 2, which would try to upgrade the shared env. Install instead `pip install "wrds==3.1.5" "pyarrow<13"`. `wrds` 3.1.6 fails on 3.7 with `SyntaxError: (err=)`; 3.1.5 is the last version that runs on 3.7, and pyarrow 12 is the last that supports 3.7. The code itself runs on 3.7 with pandas 1.3.
 - The `create_pgpass_file` line asks for your WRDS password and a Duo approval once, and saves the password to `%APPDATA%\postgresql\pgpass.conf`.
 - `$env:WRDS_USERNAME` lasts only for that PowerShell window. To keep it, run `setx WRDS_USERNAME your_wrds_username` once and open a new window.
 - Each step opens a new WRDS connection. Watch the test year: if Duo asks for approval on every connection, the full run will stall overnight waiting for one.
