@@ -92,6 +92,14 @@ python -m src.data.pull_all *>&1 | Tee-Object -FilePath pull_all.log
 - Run it in a session that stays open after you disconnect (for example, disconnect from Remote Desktop rather than signing out) and make sure the server doesn't sleep. If it stops anyway, rerun the same command and it picks up where it left off.
 - The data stays in `data\raw\` on the server. It is licensed WRDS data: git ignores it, so don't copy it anywhere public.
 
+### Building the call table
+After the pull, `python -m src.data.build_calls` writes `data/processed/calls.parquet`: one row per earnings call (418,178 calls) with its gvkey, permno, Compustat fiscal quarter, I/B/E/S ticker, EPS actual, consensus and surprise, and the stock's abnormal return around the call. Every later step joins to it. It reads only `data/raw/`, takes about 30 seconds and about 3 GB of memory, and doesn't need the transcript text. `--years 2020` builds one year.
+
+The script's docstring explains how each link is made. Three things to know before using it:
+- **Not every call has a return.** CRSP covers US-listed stocks only, and the CRSP pull keeps ordinary common shares of US-incorporated firms, so foreign firms, ADRs, REITs and funds have no return. About 46% of all calls have CAR[-1,+1].
+- **Two kinds of duplicate calls are flagged, not dropped:** `prerecorded` (CIQ lists some calls twice, live and pre-recorded) and `n_calls_same_quarter` (more than one call matched to a firm-quarter). Drop them in the analysis.
+- **Don't compare `eps_surprise` across firms.** I/B/E/S restates past EPS for later splits, so the raw numbers can be in the millions after big reverse splits. Use `suescore` across firms.
+
 ### Notes and things to check on the first run
 - **Column guard.** Every query first checks which columns exist and skips (with a warning) any that do not, so a renamed column gives a warning, not a crash. Read the warnings on the first run.
 - **Transcript tables.** The scripts look for `wrds_transcript_detail`, `wrds_transcript_person` and `ciqtranscriptcomponent` in `ciq_transcripts`, then `ciq`, and for the gvkey link `wrds_gvkey` in `ciq`, then `ciq_common`. Earnings calls are key development event type 48.
