@@ -100,6 +100,14 @@ The script's docstring explains how each link is made. Three things to know befo
 - **Two kinds of duplicate calls are flagged, not dropped:** `prerecorded` (CIQ lists some calls twice, live and pre-recorded) and `n_calls_same_quarter` (more than one call matched to a firm-quarter). Drop them in the analysis.
 - **Don't compare `eps_surprise` across firms.** I/B/E/S restates past EPS for later splits, so the raw numbers can be in the millions after big reverse splits. Use `suescore` across firms.
 
+### Building the LLM pilot sample
+`python -m src.data.build_pilot` draws the pilot the design map calls for: one industry (manufacturing, SIC 2000-3999), 2019 to 2023, about 2,000 calls. It takes 100 random US manufacturing firms with calls in at least 18 of the 20 quarters and keeps all their calls, so the pilot is a panel (1,974 calls). It writes to `data/processed/pilot/`:
+- `pilot_turns.parquet`: every speaker turn with its text, the input for the LLM's Stage 1;
+- `transcripts/`: one readable .txt per call;
+- `labeling_sheet.csv` with `labeling_guide.md`: 300 executive paragraphs to hand-label on the four axes (source, persistence, locus, controllability), with the firm and date hidden; `labeling_key.csv` maps them back to calls.
+
+It needs `calls.parquet` and the 2019-2023 transcript text in `data/raw/`. `--firms`, `--label-items` and `--seed` change the sample.
+
 ### Notes and things to check on the first run
 - **Column guard.** Every query first checks which columns exist and skips (with a warning) any that do not, so a renamed column gives a warning, not a crash. Read the warnings on the first run.
 - **Transcript tables.** The scripts look for `wrds_transcript_detail`, `wrds_transcript_person` and `ciqtranscriptcomponent` in `ciq_transcripts`, then `ciq`, and for the gvkey link `wrds_gvkey` in `ciq`, then `ciq_common`. Earnings calls are key development event type 48.
@@ -124,6 +132,7 @@ readings/        design notes and references
 ```
 
 ## Progress log
+- **2026-12-08:** Built the call-level table (`build_calls`): 418,178 calls, each linked to gvkey, permno, the Compustat quarter, I/B/E/S earnings and the return around the call. Same result on the Mac and the server. Added the LLM pilot sample (`build_pilot`): 100 US manufacturing firms, 2019-2023, 1,974 calls, and a 300-paragraph labeling sheet.
 - **2026-12-06:** Pulled the full sample on the team's Windows server in 0.9 hours with `python -m src.data.pull_all`: transcripts (call list, speakers, full text) for every year from Sep 2004 to Nov 2026, about 418k calls (count from WRDS); CRSP daily and monthly, Compustat quarterly and annual, and I/B/E/S from 2002; and the CCM, I/B/E/S-CRSP and CIQ-gvkey links. Transcript text is 0.4 to 0.6 GB of parquet per recent year. CRSP ends on 2025-12-31 (its annual update), so the 2026 calls have no CRSP returns yet; the 2026 CRSP daily file is empty and must be deleted and pulled again once CRSP adds 2026. The server's shared `g25` env runs Python 3.7, which needs `wrds` 3.1.5 (see the Windows notes above).
 - **2026-11-23:** Pulled the 2020 pilot sample: 26,713 earnings call transcripts with full text from 7,965 firms, of which 7,945 firms (26,667 calls) match a Compustat gvkey.
 - **2026-11-23:** WRDS access check passed: Capital IQ Transcripts available (1.32M earnings call transcripts, 16,713 firms, Sep 2004 to Nov 2026), along with Compustat, CRSP, I/B/E/S, the link tables and ExecuComp. I/B/E/S guidance (`ibes.det_guidance`) is not readable yet.
@@ -137,4 +146,5 @@ readings/        design notes and references
 - [x] Pull a pilot sample of transcripts (2020)
 - [x] Pull the full sample: transcripts 2004-2026, Compustat, CRSP, I/B/E/S and the link tables
 - [ ] Pull 2026 CRSP once the annual update adds it
-- [ ] Hand-label about 200 CEO statements
+- [ ] Build the pilot on the server and hand-label the 300-paragraph sheet (two coders)
+- [ ] Write the Stage 1 and Stage 2 prompts and run them on the pilot
